@@ -43,13 +43,13 @@ function renderHero() {
     for (var i = 0; i < videos.length; i++) {
         if (videos[i].id === HERO_VIDEO_ID) { heroVideoIndex = i; break; }
     }
-    if (heroVideoIndex === -1) return;
 
-    var video = videos[heroVideoIndex];
-    document.getElementById('hero-bg').style.backgroundImage = 'url(' + video.maxThumbnail + ')';
+    document.getElementById('hero-bg').style.backgroundImage = 'url(img/hero-banner.png)';
     document.getElementById('hero-title').textContent = HERO_TITLE;
-    document.getElementById('hero-channel').textContent = video.channel;
-    document.getElementById('hero-btn').onclick = function () { openPlayer(heroVideoIndex); };
+    document.getElementById('hero-channel').textContent = '';
+    if (heroVideoIndex !== -1) {
+        document.getElementById('hero-btn').onclick = function () { openPlayer(heroVideoIndex); };
+    }
 }
 
 /* ---------- Cards ---------- */
