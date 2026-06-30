@@ -6,14 +6,10 @@ var videos = [];
 var modalEl, playerIframe;
 var currentFilter = 'all';
 
-/* Hero carousel */
-var HERO_VIDEO_IDS = [
-    'Esx2H_KDkGM', 'i4iX-zfyRVE', 'SYzkLNyAPgo', 'd9uAqx5beNU',
-    'DrSWwJeXPM4', 'iv37_cepkoE', '4KY6ZqaXQTk'
-];
-var heroVideoIndices = [];
-var heroSlideIndex = 0;
-var heroInterval = null;
+/* Hero static */
+var HERO_VIDEO_ID = 'Esx2H_KDkGM';
+var HERO_TITLE = 'Multi-Milion\u00e1ria por Acidente';
+var heroVideoIndex = -1;
 
 
 document.addEventListener('DOMContentLoaded', init);
@@ -42,90 +38,18 @@ async function init() {
     document.getElementById('loading').classList.add('hidden');
 }
 
-/* ---------- Hero Carousel ---------- */
+/* ---------- Hero Static ---------- */
 function renderHero() {
-    heroVideoIndices = [];
-    HERO_VIDEO_IDS.forEach(function (hid) {
-        for (var i = 0; i < videos.length; i++) {
-            if (videos[i].id === hid) { heroVideoIndices.push(i); break; }
-        }
-    });
-    if (heroVideoIndices.length === 0) return;
-
-    heroSlideIndex = 1;
-    updateHeroContent(1);
-
-    var dotsContainer = document.getElementById('hero-dots');
-    dotsContainer.innerHTML = '';
-    for (var d = 0; d < heroVideoIndices.length; d++) {
-        var dot = document.createElement('button');
-        dot.className = 'hero-dot' + (d === 1 ? ' active' : '');
-        dot.setAttribute('data-slide', String(d));
-        dot.addEventListener('click', function () {
-            goToHeroSlide(parseInt(this.getAttribute('data-slide')));
-        });
-        dotsContainer.appendChild(dot);
+    for (var i = 0; i < videos.length; i++) {
+        if (videos[i].id === HERO_VIDEO_ID) { heroVideoIndex = i; break; }
     }
+    if (heroVideoIndex === -1) return;
 
-    document.getElementById('hero-prev').addEventListener('click', function () {
-        var prev = (heroSlideIndex - 1 + heroVideoIndices.length) % heroVideoIndices.length;
-        goToHeroSlide(prev);
-    });
-    document.getElementById('hero-next').addEventListener('click', function () {
-        var next = (heroSlideIndex + 1) % heroVideoIndices.length;
-        goToHeroSlide(next);
-    });
-
-}
-
-function updateHeroContent(slideIndex) {
-    var vidIdx = heroVideoIndices[slideIndex];
-    var video = videos[vidIdx];
+    var video = videos[heroVideoIndex];
     document.getElementById('hero-bg').style.backgroundImage = 'url(' + video.maxThumbnail + ')';
-    document.getElementById('hero-title').textContent = video.title;
+    document.getElementById('hero-title').textContent = HERO_TITLE;
     document.getElementById('hero-channel').textContent = video.channel;
-    document.getElementById('hero-btn').onclick = function () { openHeroPlayer(vidIdx); };
-}
-
-function goToHeroSlide(slideIndex) {
-    if (slideIndex === heroSlideIndex) return;
-    heroSlideIndex = slideIndex;
-
-    var content = document.querySelector('.hero-content');
-    var bg = document.getElementById('hero-bg');
-
-    content.style.transform = 'translateX(-100%)';
-    content.style.opacity = '0';
-    bg.style.opacity = '0';
-
-    setTimeout(function () {
-        updateHeroContent(slideIndex);
-
-        content.style.transition = 'none';
-        content.style.transform = 'translateX(80%)';
-        void content.offsetHeight;
-
-        content.style.transition = '';
-        content.style.transform = 'translateX(0)';
-        content.style.opacity = '1';
-        bg.style.opacity = '1';
-    }, 450);
-
-    document.querySelectorAll('.hero-dot').forEach(function (dot, i) {
-        dot.classList.toggle('active', i === slideIndex);
-    });
-}
-
-function startHeroInterval() {
-    heroInterval = setInterval(function () {
-        var next = (heroSlideIndex + 1) % heroVideoIndices.length;
-        goToHeroSlide(next);
-    }, 2000);
-}
-
-function resetHeroInterval() {
-    if (heroInterval) clearInterval(heroInterval);
-    startHeroInterval();
+    document.getElementById('hero-btn').onclick = function () { openPlayer(heroVideoIndex); };
 }
 
 /* ---------- Cards ---------- */
@@ -474,9 +398,9 @@ var rouletteAudioCtx;
 var rouletteSize = 340;
 
 var ROULETTE_COLORS = [
-    '#E8A0BF', '#9B7CB8', '#F2C4D6', '#A78BBA',
-    '#D4789F', '#C4A0D9', '#DBA0C4', '#8E6CAF',
-    '#F5D5E0', '#B8A9C9', '#E0B0D5', '#7B5EA7'
+    '#E50914', '#1A1A1A', '#B20710', '#2A2A2A',
+    '#831010', '#333333', '#CC0C0C', '#1F1F1F',
+    '#FF3333', '#252525', '#A00A0A', '#303030'
 ];
 
 function setupRoulette() {
@@ -557,8 +481,8 @@ function drawRouletteWheel() {
     ctx.beginPath();
     ctx.arc(0, 0, 22, 0, 2 * Math.PI);
     var grad = ctx.createLinearGradient(-22, -22, 22, 22);
-    grad.addColorStop(0, '#E8A0BF');
-    grad.addColorStop(1, '#B8A9C9');
+    grad.addColorStop(0, '#E50914');
+    grad.addColorStop(1, '#831010');
     ctx.fillStyle = grad;
     ctx.fill();
     ctx.fillStyle = '#fff';
